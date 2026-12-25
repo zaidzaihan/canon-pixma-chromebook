@@ -17,14 +17,17 @@ for key, fam in json.load(open(os.path.join(here, 'families.json'))).items():
     status = 'Confirmed on a Chromebook.' if tested else 'UNTESTED on real printers.'
     pc = 'CANE410.PPD' if tested else 'CANONFAM.PPD'
     devid = '*1284DeviceID: "MFG:Canon;MDL:E410 series;"\n' if tested else ''
-    rows = fam['bands'] * 8
-    bottom = 842 - 10 - rows * 72 // 600      # printable rows start 10 pt from the top
-    conv = rd('convert.ps').replace('@INIT@', wrap(fam['init'])).replace('@SETUP@', wrap(fam['setup'])).replace('@LASTBAND@', str(fam['bands'] - 1))
+    pages = fam['pages']
+    # printable area: starts 9 pt from the left and 10 pt from the top
+    bottom = {n: h - 10 - pages[n]['bands'] * 8 * 72 // 600 for n, h in (('A4', 842), ('Letter', 792))}
+    conv = rd('convert.ps').replace('@INIT@', wrap(fam['init']))
+    for n, p in pages.items():
+        conv = conv.replace(f'@SETUP{n.upper()}@', wrap(p['setup'])).replace(f'@BAND{n.upper()}@', str(p['bands'] - 1))
     cmd = f"(echo '{esc(rd('render.ps'))}\n'; cat) | {gs1} | (echo '{esc(conv)}'; cat) | {gs2}"
     ppd = f'''*PPD-Adobe: "4.3"
 *% {title} for ChromeOS. {status} MIT licensed.
 *FormatVersion: "4.3"
-*FileVersion: "0.2"
+*FileVersion: "0.3"
 *LanguageVersion: English
 *LanguageEncoding: ISOLatin1
 *PCFileName: "{pc}"
@@ -52,16 +55,20 @@ for key, fam in json.load(open(os.path.join(here, 'families.json'))).items():
 *OrderDependency: 10 AnySetup *PageSize
 *DefaultPageSize: A4
 *PageSize A4/A4: "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
+*PageSize Letter/Letter: "<</PageSize[612 792]/ImagingBBox null>>setpagedevice"
 *CloseUI: *PageSize
 *OpenUI *PageRegion/Page Region: PickOne
 *OrderDependency: 10 AnySetup *PageRegion
 *DefaultPageRegion: A4
 *PageRegion A4/A4: "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
+*PageRegion Letter/Letter: "<</PageSize[612 792]/ImagingBBox null>>setpagedevice"
 *CloseUI: *PageRegion
 *DefaultImageableArea: A4
-*ImageableArea A4/A4: "9 {bottom} 584 832"
+*ImageableArea A4/A4: "9 {bottom['A4']} 584 832"
+*ImageableArea Letter/Letter: "9 {bottom['Letter']} 601 782"
 *DefaultPaperDimension: A4
 *PaperDimension A4/A4: "595 842"
+*PaperDimension Letter/Letter: "612 792"
 *DefaultFont: Courier
 *Font Courier: Standard "(001.000)" Standard ROM
 '''

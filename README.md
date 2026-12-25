@@ -42,8 +42,9 @@ Older distro releases may ship a Gutenprint without some of these.
 
 - E410 on Arch Linux: queue set up and a job completed in CUPS, using an earlier version of
   `install.sh`. Scanning is not confirmed yet.
-- E410 ChromeOS PPD (version 0.2): prints over USB from a real Chromebook. Version 0.1 fails with
-  "filter failed"; if you have it, remove the printer and add it again with the new file.
+- E410 ChromeOS PPD: version 0.2 prints A4 over USB from a real Chromebook. Version 0.3 adds Letter;
+  its A4 print data is identical to 0.2. Letter was checked against Gutenprint's output but not yet
+  printed on paper. Version 0.1 fails with "filter failed".
 - Other models, including everything in `chromeos/untested`, Debian/Ubuntu and Fedora: untested.
 
 Reports are welcome. Please open an issue with your model, system and what happened.
@@ -55,9 +56,9 @@ an E410 over USB without Gutenprint, which ChromeOS does not include.
 
 1. Copy the PPD to the Chromebook and plug the printer in.
 2. Add the printer in ChromeOS settings and choose to specify your own PPD.
-3. Select the file and print one page. If it prints garbage, turn the printer off.
+3. Select the file, choose the paper size you loaded (A4 or Letter), and print one page. If it prints garbage, turn the printer off.
 
-Limits: A4, plain paper, 600 dpi.
+Limits: A4 or Letter, plain paper, 600 dpi. A4 is the default, so choose Letter when printing if you use it.
 
 ### Other Canon models (untested)
 
