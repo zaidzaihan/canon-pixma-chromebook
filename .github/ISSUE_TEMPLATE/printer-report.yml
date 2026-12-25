@@ -1,0 +1,25 @@
+name: Printer report
+description: Tell us whether a PPD or the Linux installer worked with your printer
+title: "[Report] Canon "
+body:
+  - type: input
+    id: model
+    attributes: {label: Printer model, placeholder: PIXMA MG2540S}
+    validations: {required: true}
+  - type: dropdown
+    id: system
+    attributes: {label: System, options: [Chromebook, Linux, Other]}
+    validations: {required: true}
+  - type: input
+    id: file
+    attributes: {label: PPD file or script used, placeholder: Canon-MG2400-MG2500-family.ppd}
+    validations: {required: true}
+  - type: dropdown
+    id: result
+    attributes: {label: Result, options: [Prints correctly, Prints with problems, Prints garbage, Error or nothing prints]}
+    validations: {required: true}
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Error message, what looked wrong, or a photo of the page. Remove anything private first, such as document names or serial numbers.

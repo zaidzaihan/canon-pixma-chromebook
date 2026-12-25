@@ -1,29 +1,39 @@
 #!/usr/bin/env python3
-"""Build the self-contained ChromeOS PPD for the Canon E410 from the two PostScript programs."""
-import sys
-pre, conv, out = sys.argv[1:4]
+"""Build the self-contained ChromeOS PPDs for every printer family in families.json."""
+import json, os
+here = os.path.dirname(os.path.abspath(__file__))
 def esc(s):
     assert "'" not in s and '\\' not in s and '&' not in s
     return s.replace('%', '%%').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
-rd = lambda f: open(f).read().strip()
+rd = lambda f: open(os.path.join(here, f)).read().strip()
+wrap = lambda h: '\n'.join(h[i:i + 160] for i in range(0, len(h), 160))
 # 'g\s' runs gs, but stops foomatic-rip adding -sstdout, which ChromeOS's foomatic_shell rejects.
 gs1 = r'g\s -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=cups -dcupsColorSpace=6 -r600 -sPAPERSIZE=a4 -dUseFastColor=true -sOutputFile=- -_'
 gs2 = r'g\s -q -dSAFER -dNODISPLAY -sOutputFile=- -_'
-cmd = f"(echo '{esc(rd(pre))}\n'; cat) | {gs1} | (echo '{esc(rd(conv))}'; cat) | {gs2}"
-ppd = f'''*PPD-Adobe: "4.3"
-*% Canon E410 series for ChromeOS. Experimental. MIT licensed.
+
+for key, fam in json.load(open(os.path.join(here, 'families.json'))).items():
+    title = fam['title']
+    tested = key == 'E410'
+    status = 'Confirmed on a Chromebook.' if tested else 'UNTESTED on real printers.'
+    pc = 'CANE410.PPD' if tested else 'CANONFAM.PPD'
+    devid = '*1284DeviceID: "MFG:Canon;MDL:E410 series;"\n' if tested else ''
+    rows = fam['bands'] * 8
+    bottom = 842 - 10 - rows * 72 // 600      # printable rows start 10 pt from the top
+    conv = rd('convert.ps').replace('@INIT@', wrap(fam['init'])).replace('@SETUP@', wrap(fam['setup'])).replace('@LASTBAND@', str(fam['bands'] - 1))
+    cmd = f"(echo '{esc(rd('render.ps'))}\n'; cat) | {gs1} | (echo '{esc(conv)}'; cat) | {gs2}"
+    ppd = f'''*PPD-Adobe: "4.3"
+*% {title} for ChromeOS. {status} MIT licensed.
 *FormatVersion: "4.3"
 *FileVersion: "0.2"
 *LanguageVersion: English
 *LanguageEncoding: ISOLatin1
-*PCFileName: "CANE410.PPD"
+*PCFileName: "{pc}"
 *Manufacturer: "Canon"
-*Product: "(E410 series)"
-*ModelName: "Canon E410 series"
-*ShortNickName: "Canon E410 series"
-*NickName: "Canon E410 series, self-contained foomatic"
-*1284DeviceID: "MFG:Canon;MDL:E410 series;"
-*PSVersion: "(3010.000) 0"
+*Product: "({title[6:]})"
+*ModelName: "{title}"
+*ShortNickName: "{title}"
+*NickName: "{title}, self-contained foomatic"
+{devid}*PSVersion: "(3010.000) 0"
 *LanguageLevel: "3"
 *ColorDevice: True
 *DefaultColorSpace: RGB
@@ -35,7 +45,7 @@ ppd = f'''*PPD-Adobe: "4.3"
 *cupsManualCopies: True
 *cupsFilter: "application/vnd.cups-postscript 100 foomatic-rip"
 *cupsFilter: "application/vnd.cups-pdf 0 foomatic-rip"
-*FoomaticIDs: Canon-E410 e410-gs
+*FoomaticIDs: Canon-{key} {key.lower()}-gs
 *FoomaticRIPCommandLine: "{cmd}"
 *End
 *OpenUI *PageSize/Page Size: PickOne
@@ -49,11 +59,14 @@ ppd = f'''*PPD-Adobe: "4.3"
 *PageRegion A4/A4: "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
 *CloseUI: *PageRegion
 *DefaultImageableArea: A4
-*ImageableArea A4/A4: "9 46 584 832"
+*ImageableArea A4/A4: "9 {bottom} 584 832"
 *DefaultPaperDimension: A4
 *PaperDimension A4/A4: "595 842"
 *DefaultFont: Courier
 *Font Courier: Standard "(001.000)" Standard ROM
 '''
-open(out, 'w').write(ppd)
-print('longest line', max(map(len, ppd.split('\n'))), 'size', len(ppd))
+    out = os.path.join(here, '..', fam['file'])
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, 'w').write(ppd)
+    assert max(map(len, ppd.split('\n'))) <= 255, 'PPD line too long'
+    print(fam['file'])

@@ -19,15 +19,13 @@
 a w a2 w( xmlns:vcn="http://www.canon.com/ns/cmd/2008/07/canon/")w
 b w(VendorCmd)w c w(<vcn:ijoperation>ModeShift</vcn:ijoperation>)w
 (<vcn:ijmode>1</vcn:ijmode>)w j w e w
-<1b5b4b0200000f>w
+<@INIT@>w
 I 4 string readstring pop pop
 {I G readstring exch pop not{exit}if
 /W 392 N def/H 376 N def/q W 4 idiv def
 /f 372 N 4900 gt def/l f{19}{0}ifelse def
-<1b28620100011b28710100011b28640400025802581b28742a008080010200030200030100020100020000000000000000000000000000000000000000000000000000001b286303003000021b28702e
-00028f000001e00000000000000258000000530000004b000012b70000199600000000000000000000136100001b681b285009000003000001000100ff1b285403000304041b286c03003400001b2876
-0100001b28490100011b284a0100081b284c0400434d594b>w f{W 83 mul S/H H 83 sub def}if
-0 1 818{pop Q 0 U putinterval/n H 8 gt{8}{H}ifelse def/H H n sub def
+<@SETUP@>w f{W 83 mul S/H H 83 sub def}if
+0 1 @LASTBAND@{pop Q 0 U putinterval/n H 8 gt{8}{H}ifelse def/H H n sub def
 n 0 gt{Q 0 W n mul getinterval I exch readstring pop pop}if
 0 1 3{/i exch def/p 0 def
 0 1 7{W mul i q mul add l add Q exch 1198 getinterval i 1 gt{k1}if D}for F}for}for
