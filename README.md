@@ -1,8 +1,8 @@
 # Canon E-series on Linux
 
-Setup scripts for Canon PIXMA E-series USB printers on Linux, with notes for Chromebooks.
+Setup scripts for Canon PIXMA E-series USB printers on Linux, with an experimental driver file (PPD) for the E410 on Chromebooks.
 
-This is not a new driver. [Gutenprint](https://gimp-print.sourceforge.io/) (printing) and
+On Linux this is not a new driver: [Gutenprint](https://gimp-print.sourceforge.io/) (printing) and
 [SANE](http://www.sane-project.org/) (scanning) already support many of these printers.
 The scripts detect your model, install those packages and set up the printer.
 
@@ -37,30 +37,36 @@ Older distro releases may ship a Gutenprint without some of these.
 ## Testing status
 
 - E410 on Arch Linux: queue set up and a job completed in CUPS, using an earlier version of
-  these scripts. Print quality and scanning are not confirmed yet.
-- Other models, Debian/Ubuntu, Fedora and Chromebooks: untested.
+  `install.sh`. Scanning is not confirmed yet.
+- E410 ChromeOS PPD: its output, generated on Linux with `foomatic-rip`, printed on a real E410.
+  Not yet tried on a Chromebook.
+- Other models, Debian/Ubuntu and Fedora: untested.
 
-Reports are welcome. Please open an issue with your model, distro and what happened.
+Reports are welcome. Please open an issue with your model, system and what happened.
 
-## Chromebook
+## Chromebook (E410 only, experimental)
 
-Both routes are untested.
+[`chromeos/Canon-E410-ChromeOS.ppd`](chromeos/Canon-E410-ChromeOS.ppd) is for printing over USB
+without Gutenprint, which ChromeOS does not include.
 
-**Through a Linux PC.** Set the printer up on the PC, then share it:
+1. Copy the PPD to the Chromebook and plug the printer in.
+2. Add the printer in ChromeOS settings and choose to specify your own PPD.
+3. Select the file and print one page. If it prints garbage, turn the printer off.
+
+Limits: A4, plain paper, 600 dpi. Don't use it with other models; they may need different data.
+
+**How it works.** ChromeOS lets a PPD run a few commands through `foomatic-rip`, including
+Ghostscript. The first Ghostscript renders the page as CMYK dots, and the second runs a small
+PostScript program that packs them into the E410's format. That format was worked out by decoding
+Gutenprint's output. ChromeOS's own Canon filter, `pwgtocanonij`, sends PWG Raster, and the E410
+reports no support for it.
+
+To rebuild the PPD:
 
 ```sh
-./share.sh E410
+cd chromeos
+python3 src/make_ppd.py src/render.ps src/convert.ps Canon-E410-ChromeOS.ppd
 ```
-
-On the Chromebook, add a printer manually with the address, protocol and queue it prints. Both
-devices must be on the same network and the PC must be on. This opens CUPS to your local network,
-so don't use it on public Wi-Fi. `./share.sh E410 off` stops sharing that printer.
-
-**Plugged into the Chromebook.** Turn on Linux in ChromeOS, allow the printer under
-*Manage USB devices*, and run `./install.sh` in the Linux terminal. This prints from Linux apps.
-
-If ChromeOS asks for a PPD file: a Gutenprint PPD also needs Gutenprint's converter program, which
-ChromeOS may not include, so the printer can be added but still fail to print.
 
 ## License
 
