@@ -6,13 +6,14 @@ def esc(s):
     assert "'" not in s and '\\' not in s and '&' not in s
     return s.replace('%', '%%').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
 rd = lambda f: open(f).read().strip()
-gs1 = 'gs -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=cups -dcupsColorSpace=6 -r600 -sPAPERSIZE=a4 -dUseFastColor=true -sOutputFile=- -_'
-gs2 = 'gs -q -dSAFER -dNODISPLAY -sOutputFile=- -_'
+# 'g\s' runs gs, but stops foomatic-rip adding -sstdout, which ChromeOS's foomatic_shell rejects.
+gs1 = r'g\s -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=cups -dcupsColorSpace=6 -r600 -sPAPERSIZE=a4 -dUseFastColor=true -sOutputFile=- -_'
+gs2 = r'g\s -q -dSAFER -dNODISPLAY -sOutputFile=- -_'
 cmd = f"(echo '{esc(rd(pre))}\n'; cat) | {gs1} | (echo '{esc(rd(conv))}'; cat) | {gs2}"
 ppd = f'''*PPD-Adobe: "4.3"
 *% Canon E410 series for ChromeOS. Experimental. MIT licensed.
 *FormatVersion: "4.3"
-*FileVersion: "0.1"
+*FileVersion: "0.2"
 *LanguageVersion: English
 *LanguageEncoding: ISOLatin1
 *PCFileName: "CANE410.PPD"

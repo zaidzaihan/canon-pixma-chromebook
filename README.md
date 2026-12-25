@@ -39,7 +39,9 @@ Older distro releases may ship a Gutenprint without some of these.
 - E410 on Arch Linux: queue set up and a job completed in CUPS, using an earlier version of
   `install.sh`. Scanning is not confirmed yet.
 - E410 ChromeOS PPD: its output, generated on Linux with `foomatic-rip`, printed on a real E410
-  with clear, sharp text and colours. Not yet tried on a Chromebook.
+  with clear, sharp text and colours. Version 0.1 failed on a Chromebook
+  ("filter failed"). Version 0.2 fixes the cause, reproduced with ChromeOS's `foomatic_shell` and
+  patched `foomatic-rip` built on Linux, but is not yet confirmed on a Chromebook.
 - Other models, Debian/Ubuntu and Fedora: untested.
 
 Reports are welcome. Please open an issue with your model, system and what happened.

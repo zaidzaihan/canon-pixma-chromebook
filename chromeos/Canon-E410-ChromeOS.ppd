@@ -1,7 +1,7 @@
 *PPD-Adobe: "4.3"
 *% Canon E410 series for ChromeOS. Experimental. MIT licensed.
 *FormatVersion: "4.3"
-*FileVersion: "0.1"
+*FileVersion: "0.2"
 *LanguageVersion: English
 *LanguageEncoding: ISOLatin1
 *PCFileName: "CANE410.PPD"
@@ -26,7 +26,7 @@
 *FoomaticIDs: Canon-E410 e410-gs
 *FoomaticRIPCommandLine: "(echo '&lt;&lt;/cupsBitsPerColor 2/cupsColorOrder 1
 /BeginPage{pop .12 0 translate{2 mul 1 add 3 div}dup{2 add 3 div}dup setcolortransfer}&gt;&gt;setpagedevice
-'; cat) | gs -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=cups -dcupsColorSpace=6 -r600 -sPAPERSIZE=a4 -dUseFastColor=true -sOutputFile=- -_ | (echo '/I currentfile def/O&lt;257374646f7574&gt;(w)file def/w{O exch writestring}bind def
+'; cat) | g\s -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=cups -dcupsColorSpace=6 -r600 -sPAPERSIZE=a4 -dUseFastColor=true -sOutputFile=- -_ | (echo '/I currentfile def/O&lt;257374646f7574&gt;(w)file def/w{O exch writestring}bind def
 /a(&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;)def
 /a2(&lt;cmd xmlns:ivec=&quot;http://www.canon.com/ns/cmd/2008/07/common/&quot;)def
 /b(&gt;&lt;ivec:contents&gt;&lt;ivec:operation&gt;)def
@@ -61,7 +61,7 @@ n 0 gt{Q 0 W n mul getinterval I exch readstring pop pop}if
 0 1 7{W mul i q mul add l add Q exch 1198 getinterval i 1 gt{k1}if D}for F}for}for
 H W mul S O 12 write&lt;1b286201000000&gt;0 6 getinterval w}loop
 &lt;1b40&gt;w a w a2 w b w(EndJob)w c w j w e w O flushfile quit}def
-M'; cat) | gs -q -dSAFER -dNODISPLAY -sOutputFile=- -_"
+M'; cat) | g\s -q -dSAFER -dNODISPLAY -sOutputFile=- -_"
 *End
 *OpenUI *PageSize/Page Size: PickOne
 *OrderDependency: 10 AnySetup *PageSize
