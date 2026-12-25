@@ -1,16 +1,20 @@
-# Canon E-series on Linux
+# Canon PIXMA on Chromebook and Linux
 
-Setup scripts for Canon PIXMA E-series USB printers on Linux, with a driver file (PPD) for the E410 on Chromebooks.
+Print to Canon PIXMA USB printers that have no official ChromeOS support.
+
+- **Chromebook:** driver files (PPDs). Confirmed on the E410, with [untested files for about 100
+  related models](#other-canon-models-untested).
+- **Linux:** a setup script for E-series printers.
 
 On Linux this is not a new driver: [Gutenprint](https://gimp-print.sourceforge.io/) (printing) and
 [SANE](http://www.sane-project.org/) (scanning) already support many of these printers.
 The scripts detect your model, install those packages and set up the printer.
 
-## Install
+## Install on Linux
 
 ```sh
-git clone https://github.com/zaidzaihan/canon-e-series-linux
-cd canon-e-series-linux
+git clone https://github.com/zaidzaihan/canon-pixma-chromebook
+cd canon-pixma-chromebook
 ./install.sh --dry-run   # show what was detected, change nothing
 ./install.sh
 lp -d E410 testpage.pdf  # use your own model name
